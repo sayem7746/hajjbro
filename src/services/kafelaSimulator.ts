@@ -10,9 +10,9 @@ import prisma from '../lib/prisma.js';
 import { GROUP_COLORS } from '../types/kafela.js';
 import { logger } from '../utils/logger.js';
 
-export const DEMO_EMAIL = 'demo.test';
+export const DEMO_EMAIL = 'demo@test.com';
 export const DEMO_PASSWORD = 'demo123';
-const PREVIOUS_DEMO_EMAIL = 'kafela.demo@hajjbro.test';
+const PREVIOUS_DEMO_EMAILS = ['demo.test', 'kafela.demo@hajjbro.test'];
 const DEMO_NAME = 'Kafela Demo Admin';
 const KAFELA_NAME = 'Demo Kafela';
 const JOIN_CODE = 'DEMOHAJJ';
@@ -84,16 +84,18 @@ async function ensureDemoCrowd(): Promise<{ kafelaId: string; adminMemberId: str
   const demoHash = await bcrypt.hash(DEMO_PASSWORD, Math.min(env.BCRYPT_SALT_ROUNDS, 12));
   const simHash = await bcrypt.hash('sim-unused-password', 4);
 
-  const previousAdmin = await prisma.user.findUnique({
-    where: { email: PREVIOUS_DEMO_EMAIL },
-  });
-  if (previousAdmin) {
+  for (const previousEmail of PREVIOUS_DEMO_EMAILS) {
+    const previousAdmin = await prisma.user.findUnique({
+      where: { email: previousEmail },
+    });
+    if (!previousAdmin) continue;
     const taken = await prisma.user.findUnique({ where: { email: DEMO_EMAIL } });
     if (!taken || taken.id === previousAdmin.id) {
       await prisma.user.update({
         where: { id: previousAdmin.id },
         data: { email: DEMO_EMAIL },
       });
+      break;
     }
   }
 
