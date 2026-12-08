@@ -136,11 +136,11 @@ const Login: React.FC = () => {
                 <InscribedField
                   id="login-email"
                   label="Email Address"
-                  type="email"
+                  type="text"
                   value={email}
                   onChange={setEmail}
-                  placeholder="name@example.com"
-                  autoComplete="email"
+                  placeholder="demo.test"
+                  autoComplete="username"
                   compact
                 />
                 <InscribedField
